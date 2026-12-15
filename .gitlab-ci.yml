@@ -23,7 +23,7 @@ variables:
 # description fixtures, so there is nothing to gain from a matrix here.
 test:unit:
   stage: test
-  image: node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
+  image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
   script:
     - npm ci
     - npm run typecheck
@@ -40,7 +40,8 @@ test:unit:
 # fault of ours.
 .contract-template: &contract
   stage: contract
-  image: docker:27
+  # Node comes from the image, not apk: Alpine 3.21 ships nodejs 22.
+  image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
   services:
     - docker:27-dind
   variables:
@@ -49,7 +50,7 @@ test:unit:
     DOCKER_TLS_VERIFY: 1
     DOCKER_CERT_PATH: "/certs/client"
   before_script:
-    - apk add --no-cache nodejs npm
+    - apk add --no-cache docker-cli docker-cli-compose
     - npm ci
   script:
     - docker compose --profile $DOLI_PROFILE up -d
@@ -98,7 +99,7 @@ contract:next:
 
 build:npm:
   stage: build
-  image: node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
+  image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
   script:
     - npm ci
     - npm run build
@@ -114,7 +115,7 @@ build:npm:
 
 publish:gitlab:
   stage: deploy
-  image: node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
+  image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
   needs:
     - build:npm
   script:
@@ -139,7 +140,7 @@ publish:gitlab:
 
 publish:npmjs:
   stage: deploy
-  image: node:26-alpine@sha256:40cd011b55415bc894e45b02fdd5a5dfde056921b7d23a64c74f80497af48797
+  image: node:26-alpine@sha256:86e5f875d14818ce8131f24a3e8936c20694140045b8f03b645e60534852424e
   needs:
     - build:npm
   script:
